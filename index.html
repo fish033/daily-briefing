@@ -3,21 +3,170 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>每日要闻</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffffff'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial' font-size='12' font-weight='bold' fill='%23000000'%3Etoday%3C/text%3E%3C/svg%3E">
+<title>每日要闻 · 静态版</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23070b14'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-size='13' font-weight='bold' fill='%2300d4ff'%3E闻%3C/text%3E%3C/svg%3E">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
-  iframe { width: 100%; height: 100%; border: none; display: block; }
-  .loading {
-    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    color: #00d4ff; font-family: monospace; font-size: 14px;
+  :root{
+    --bg:#070b14; --card1:#0d1424; --card2:#0a101d;
+    --neon:#00d4ff; --neon-dim:rgba(0,212,255,.16); --neon-glow:rgba(0,212,255,.07);
+    --ink:#d7e3f4; --sub:#7d8ca3; --line:rgba(0,212,255,.14);
+    --mono:Consolas,"Courier New",monospace;
   }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:radial-gradient(900px 420px at 50% -8%,rgba(0,212,255,.06),transparent),var(--bg); color:var(--ink); font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; font-size:15px; line-height:1.65; min-height:100vh; padding:0 18px 48px;}
+  .wrap{max-width:1280px;margin:0 auto;}
+  header{padding:30px 4px 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;}
+  header h1{font-size:26px;font-weight:800;letter-spacing:2px;color:#fff;text-shadow:0 0 18px rgba(0,212,255,.45);}
+  header .en{font-family:var(--mono);font-size:12px;color:var(--neon);letter-spacing:3px;}
+  .status{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;color:var(--sub);margin-left:auto;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon);animation:breath 2.2s ease-in-out infinite;}
+  @keyframes breath{0%,100%{opacity:1;}50%{opacity:.25;}}
+  .tip{width:100%;font-size:12.5px;color:var(--sub);}
+  .tip code{font-family:var(--mono);color:var(--neon);background:rgba(0,212,255,.08);padding:1px 6px;border-radius:5px;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  @media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:720px){.grid{grid-template-columns:1fr;}}
+  .sec{background:linear-gradient(160deg,var(--card1),var(--card2));border:1px solid var(--line);border-radius:16px;box-shadow:0 0 26px var(--neon-glow);overflow:hidden;}
+  .sec-head{display:flex;align-items:center;gap:9px;padding:14px 16px;border-bottom:1px solid var(--line);background:rgba(0,212,255,.045);}
+  .sec-head .icon{font-size:18px;}
+  .sec-head .t{font-size:16px;font-weight:700;color:#fff;letter-spacing:1px;}
+  .sec-head .en{font-family:var(--mono);font-size:10.5px;color:var(--neon);letter-spacing:2px;}
+  .sec-head .n{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--sub);}
+  .sec-body{height:560px;overflow-y:auto;padding:6px 14px 14px;}
+  .sec-body::-webkit-scrollbar{width:6px;}
+  .sec-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px;}
+  .sec-body::-webkit-scrollbar-track{background:transparent;}
+  .item{border-bottom:1px dashed rgba(125,140,163,.18);padding:12px 2px;}
+  .item:last-child{border-bottom:none;}
+  .item-row{display:flex;gap:9px;align-items:flex-start;cursor:pointer;}
+  .plus{flex:none;width:20px;height:20px;margin-top:3px;border:1px solid var(--neon-dim);border-radius:6px;background:rgba(0,212,255,.06);color:var(--neon);font-family:var(--mono);font-size:13px;line-height:18px;text-align:center;transition:transform .2s,background .2s;user-select:none;}
+  .item.open .plus{transform:rotate(45deg);background:rgba(0,212,255,.16);}
+  .item-title{font-size:16.5px;font-weight:600;color:var(--ink);transition:color .15s;}
+  .item-row:hover .item-title{color:var(--neon);}
+  .item-summary{font-size:15px;color:#a9b8cd;margin:5px 0 0 29px;}
+  .item-meta{font-family:var(--mono);font-size:13px;color:var(--sub);margin:6px 0 0 29px;}
+  .item-detail{display:none;font-size:15px;color:#c3d2e6;margin:8px 0 0 29px;padding:10px 12px;background:rgba(0,212,255,.05);border-left:2px solid var(--neon);border-radius:0 10px 10px 0;}
+  .item.open .item-detail{display:block;animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+  .item-detail a{color:var(--neon);text-decoration:none;font-size:13px;font-family:var(--mono);}
+  .item-detail a:hover{text-decoration:underline;}
+  footer{margin-top:30px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--sub);line-height:2;}
+  footer a{color:var(--neon);text-decoration:none;}
 </style>
 </head>
 <body>
-<div class="loading" id="loading">加载中...</div>
-<iframe src="https://4ma653b931j18.doubao.link/app/app_17gc6p8ju3j" 
-        onload="document.getElementById('loading').style.display='none'"></iframe>
+<div class="wrap">
+  <header>
+    <h1>每日要闻</h1>
+    <span class="en">DAILY BRIEFING · STATIC</span>
+    <div class="status"><span class="dot"></span><span id="statusline">SNAPSHOT</span></div>
+    <div class="tip">静态快照版：数据集中于 <code>BRIEFING.sections</code> 数组，更新新闻或新增板块只需修改该配置，页面自动渲染。点条目左侧 + 展开详情，板块内可上下滚动。</div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <footer>
+    每条资讯均附来源链接 · 静态版不自动抓取，联网自动版见 <a href="online.html">online.html</a><br>
+    DAILY BRIEFING · 配置化单文件 · 零依赖零构建
+  </footer>
+</div>
+
+<script>
+/* ================= 数据配置：新增板块只需向 sections 追加对象 ================= */
+const BRIEFING = {
+  snapshot: "2026-12-15",
+  sections: [
+    {
+      id: "politics", icon: "🏛", title: "政治", en: "POLITICS",
+      items: [
+        {t:"二十国集团领导人第二十一次峰会在迈阿密开幕",s:"峰会第一阶段会议聚焦「增长和去监管」议题，中方发表重要讲话。",d:"据中国政府网与光明网报道，G20迈阿密峰会于12月15日开幕，第一阶段会议围绕「增长和去监管」议题举行，相关讲话全文已发布。峰会期间还将举行多场双边会见。",m:"12-15 · 中国政府网",u:"https://www.gov.cn/yaowen/liebiao/"},
+        {t:"会见法国总统马克龙",s:"G20迈阿密峰会期间举行中法双边会见。",d:"新华社12月15日发布快讯，G20峰会期间会见法国总统马克龙。光明网「大国外交最前线」栏目对峰会期间系列双边活动进行了现场报道。",m:"12-15 · 新华社/光明网",u:"https://politics.gmw.cn/node_9844.htm"},
+        {t:"会见英国首相伯纳姆",s:"G20迈阿密峰会期间举行中英双边会见。",d:"据光明网与新华社报道，12月15日G20峰会期间会见英国首相伯纳姆，系峰会期间密集双边外交活动之一。",m:"12-15 · 新华社/光明网",u:"https://politics.gmw.cn/node_9844.htm"},
+        {t:"会见德国总理默茨",s:"当地时间12月13日晚于迈阿密举行。",d:"据央广网报道，当地时间12月13日晚，G20峰会期间会见德国总理默茨。此前12月8日还会见了波兰总理图斯克。",m:"12-14 · 央广网",u:"http://news.cnr.cn/native/gd/sz/index_2.html"},
+        {t:"会见欧洲理事会主席科斯塔、欧盟委员会主席冯德莱恩",s:"当地时间12月13日晚于迈阿密举行中欧会见。",d:"据央广网报道，当地时间12月13日晚，G20峰会期间会见欧洲理事会主席科斯塔和欧盟委员会主席冯德莱恩。",m:"12-14 · 央广网",u:"http://news.cnr.cn/native/gd/sz/index_2.html"},
+        {t:"甘肃会宁5.8级地震，全力开展抢险救灾",s:"12月14日5时13分许白银市会宁县发生5.8级地震，各方全力投入救援救治。",d:"据央广网与中国政府网报道，地震发生后立即作出重要指示，要求全力做好人员搜救、伤员救治，最大限度减少人员伤亡，确保群众温暖过冬；刘国中赶赴甘肃、宁夏指导抗震救灾工作。各地各部门贯彻落实指示精神全力开展抢险救灾。",m:"12-14/15 · 中国政府网",u:"https://www.gov.cn/yaowen/liebiao/"},
+        {t:"18部门联合印发《家庭教育发展「十五五」规划》",s:"家庭教育发展迎来新一轮五年规划部署。",d:"据光明网12月15日报道，18部门联合印发《家庭教育发展「十五五」规划》，对下一阶段家庭教育发展作出系统部署。",m:"12-15 · 光明网",u:"https://politics.gmw.cn/node_9844.htm"},
+        {t:"中塞建交55周年互致贺电",s:"12月14日同塞浦路斯总统赫里斯托祖利季斯互致贺电。",d:"据央广网报道，12月14日同塞浦路斯总统赫里斯托祖利季斯互致贺电，庆祝两国建交55周年。近日还就中冰建交55周年同冰岛总统互致贺电。",m:"12-14 · 央广网",u:"http://news.cnr.cn/native/gd/sz/index_2.html"}
+      ]
+    },
+    {
+      id: "economy", icon: "💹", title: "经济", en: "ECONOMY",
+      items: [
+        {t:"央行部署明年工作：实施适度宽松的货币政策",s:"综合运用降准降息等多种工具，保持流动性充裕。",d:"12月11日央行党委会议传达学习贯彻中央经济工作会议精神，强调把实施扩大内需战略和就业优先战略摆在突出位置，使社融、货币供应量增长同经济增长和价格总水平预期目标相匹配，保持社会综合融资成本低位运行，防范汇率短期超调风险。",m:"12-11 · 证券时报",u:"https://www.stcn.com/article/kx-tag-detail.html?tag=bLn5rAQYlISg"},
+        {t:"央行：支持中央汇金发挥「类平准基金」功能",s:"坚定维护货币、债券、股票、外汇等金融市场稳定运行。",d:"央行强调发挥支持资本市场的两项货币政策工具作用，实施好应对非银机构债券市场大额赎回的流动性支持工具，继续做好金融支持融资平台债务风险化解，积极支持中小金融机构改革化险。",m:"12-11 · 新浪财经",u:"https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-14/doc-inkczzwm1768110.shtml.md"},
+        {t:"证监会：加力发挥「国家队」稳市作用",s:"加强IPO、再融资、融资融券等逆周期调节。",d:"据新华财经12月14日报道，证监会党委（扩大）会议学习贯彻中央经济工作会议精神，强调用好用足两项结构性货币政策工具，鼓励引导上市公司加强市值管理、加大分红回购增持力度，强化交易监管。",m:"12-14 · 新华财经",u:"https://search.cnfin.com/synthesis?q=%E8%B4%A7%E5%B8%81%E6%94%BF%E7%AD%96%E5%B7%A5%E5%85%B7"},
+        {t:"财政部：明年实施更加积极有效的财政政策",s:"保持适当赤字、债务规模和支出强度，发行超长期特别国债。",d:"财政部党组12月11日会议传达学习中央经济工作会议精神，明确明年保持适当的财政赤字、债务规模和财政支出强度，发行超长期特别国债支持「两重」建设、「两新」工作等。",m:"12-14 · 财联社/财经",u:"https://www.mycaijing.com/article/detail/588314"},
+        {t:"前11个月社会融资规模增量30.21万亿元",s:"比上年同期少3.18万亿元。",d:"央行数据显示，2026年前十一个月社会融资规模增量累计为30.21万亿元，比上年同期少3.18万亿元。",m:"12-14 · 证券时报",u:"https://www.stcn.com/article/kx-tag-detail.html?tag=bLn5rAQYlISg"},
+        {t:"A股多个指数今日调样：创业板指更换7只样本",s:"深证成指、创业板指、深证100、创业板50等实施样本股定期调整。",d:"深交所和深圳证券信息有限公司对多个指数实施样本股定期调整。创业板指调入太辰光、宏景科技、德福科技、南网数字、联合动力、大普微、三瑞智能，调出神州泰岳、宋城演艺、卫宁健康等7只。",m:"12-14 · 财联社/财经",u:"https://www.mycaijing.com/article/detail/588314"},
+        {t:"国家统计局：11月份经济运行总体平稳",s:"向新向优态势明显。",d:"据中国政府网12月15日消息，国家统计局表示11月份经济运行总体平稳，向新向优态势明显。",m:"12-15 · 中国政府网",u:"https://www.gov.cn/yaowen/liebiao/"},
+        {t:"央行12月14日开展3190亿元隔夜逆回购",s:"操作利率1.25%。",d:"据证券时报报道，央行12月14日公开市场开展3190亿元隔夜逆回购操作，操作利率1.25%。另财政部、央行定于12月16日招投标1000亿元1个月期国库现金定期存款。",m:"12-14 · 证券时报",u:"https://www.stcn.com/article/kx-tag-detail.html?tag=bLn5rAQYlISg"}
+      ]
+    },
+    {
+      id: "nba", icon: "🏀", title: "NBA", en: "NBA",
+      items: [
+        {t:"热火 104-98 尼克斯：字母哥23+16+7",s:"布伦森空砍24分6助，热火全场压制取胜。",d:"北京时间12月13日，热火半场54-44领先，第三节结束83-68拉开15分。字母哥23分16板7助，康韦尔17分，克莱-汤普森15分；尼克斯布伦森24分6助，阿奴诺比21分8板。",m:"12-13 · 懂球帝",u:"https://m.dongqiudi.com/article/6753590.html"},
+        {t:"雷霆 116-110 猛龙：亚历山大32分",s:"末节拉锯战，雷霆依靠罚球锁定胜局。",d:"北京时间12月14日，雷霆主场击退猛龙。亚历山大32分4助2断，马拉17分12板4帽，麦凯恩17分；猛龙巴恩斯24分14板6助，沃尔特21分。雷霆战绩来到13胜12负。",m:"12-14 · 篮球先锋报",u:"https://m.weibo.cn/detail/5375934874256533"},
+        {t:"黄蜂 96-90 奇才：半场落后15分大逆转",s:"下半场53-32攻击波，米勒25分9板。",d:"12月12日，黄蜂半场43-58落后，下半场完全接管比赛。最后38秒打出9-0，科比-怀特终场前24秒上篮反超至92-90锁定胜局。布兰登-米勒25分9板，奇才特雷-杨16分。",m:"12-12 · NightlyHoops",u:"https://nightlyhoops.com/nba/game/2026-12-12-cha-at-was-0022600342"},
+        {t:"鹈鹕 122-110 国王：小波特28分",s:"次节41-27攻击波奠定胜局，锡安23分。",d:"12月13日，鹈鹕客场击败国王。迈克尔-波特28分7板，锡安-威廉姆森23分，拉文20分8板；国王阿库夫空砍36分5板5助。国王战绩跌至3胜21负。",m:"12-13 · VAVEL",u:"https://www.vavel.com/en-us/nba/2026/12/13/1283672-pelicans-vs-kings-live-score-updates-stats-and-nba-regular-season-play-by-play.html"},
+        {t:"灰熊 136-103 雄鹿：33分大胜",s:"12月12日比赛日最大分差。",d:"据NBA Inside战报汇总，12月12日灰熊主场136-103大胜雄鹿，净胜33分，为当日8场比赛中分差最大的一场。",m:"12-13 · NBA Inside",u:"https://www.nba-inside.com/en/nba-results-charlotte-upsets-washington-after-the-break/"},
+        {t:"勇士 116-106 骑士：客场取胜",s:"12月12日比赛日战报。",d:"据NBA Inside战报汇总，勇士客场116-106击败骑士。当日共8场比赛。",m:"12-13 · NBA Inside",u:"https://www.nba-inside.com/en/nba-results-charlotte-upsets-washington-after-the-break/"},
+        {t:"森林狼 131-119 太阳：首节43-20闪击",s:"开局即奠定两位数优势。",d:"据NBA Inside报道，森林狼首节轰下43分（太阳仅20分），早早确立领先，最终131-119击败太阳。",m:"12-13 · NBA Inside",u:"https://www.nba-inside.com/en/nba-results-charlotte-upsets-washington-after-the-break/"},
+        {t:"掘金 137-123 爵士",s:"12月12日比赛日战报。",d:"据NBA Inside战报汇总，掘金137-123击败爵士。西部 standings 方面，掘金13胜10负位列第8。",m:"12-13 · NBA Inside/StatMuse",u:"https://www.statmuse.com/nba/ask/regular-season-score"},
+        {t:"魔术 118-100 76人",s:"12月12日比赛日战报。",d:"据NBA Inside与StatMuse战报汇总，魔术118-100击败76人，净胜18分。",m:"12-13 · NBA Inside/StatMuse",u:"https://www.statmuse.com/nba/ask/regular-season-score"},
+        {t:"老鹰 121-114 开拓者",s:"12月12日比赛日战报。",d:"据NBA Inside战报汇总，老鹰121-114击败开拓者。开拓者目前15胜10负位列西部第6。",m:"12-13 · NBA Inside/StatMuse",u:"https://www.statmuse.com/nba/ask/regular-season-score"}
+      ]
+    },
+    {
+      id: "arknights", icon: "🎮", title: "明日方舟", en: "ARKNIGHTS",
+      items: [
+        {t:"SideStory「未许之地」复刻 12月16日开启",s:"活动期12-16 04:00至12-30 03:59，通关主线1-10解锁。",d:"官方公告：复刻开放「天空生活展会」「逃离哥伦比亚」关卡（12-16至12-26），完成「浮空舱检修单」任务可获活动干员★5天空盒、「天空生活体验舱」家具、模组材料等；「平流层售楼处」商店同步开放，可兑换天空盒信物、寻访凭证等。部分蚀刻章获取条件相应调整。",m:"12-11 · 官方公告",u:"https://ak.hypergryph.com/news/4912"},
+        {t:"「现实之上六百米」限时寻访复刻",s:"12-16 16:00至12-30 03:59，娜斯提占6★出率50%。",d:"复刻寻访中★6娜斯提（占6★出率50%）、★5响石/嘉辛塔（占5★出率50%）概率提升。本次为标准寻访，卡池与最新常驻标准寻访一致；连续150次未获得UP六星时，下一次六星必为UP干员。",m:"12-11 · 官方公告",u:"https://ak.hypergryph.com/news/4912"},
+        {t:"新增服饰「探天 - 天空盒」",s:"EPOQUE系列新款，随复刻活动登场。",d:"官方介绍：换班间隙，天空盒迫不及待地从边境哨所搬出刚缴来的天文望远镜，为此特地换上自己最喜欢的机车夹克。",m:"12-14 · TapTap官方",u:"https://www.taptap.cn/app/70253/topic?region=us&type=official"},
+        {t:"中坚寻访进行中：嵯峨/赫拉格UP",s:"12-10 04:00至12-24 03:59。",d:"★6嵯峨/赫拉格占6★出率50%，★5守林人/风丸/濯尘芙蓉占5★出率50%。寻访期间嵯峨、守林人可在凭证交易所用高级凭证或通用凭证兑换。",m:"12-09 · 官方微博",u:"https://m.weibo.cn/detail/5374321506652209"},
+        {t:"常驻标准寻访：司霆惊蛰/仇白UP",s:"12-03 04:00至12-17 03:59。",d:"★6司霆惊蛰/仇白占6★出率50%，★5阿兰娜/温米/蒂比占5★出率50%。期间仇白、温米可用高级凭证兑换。",m:"12月 · TapTap官方",u:"https://www.taptap.cn/app/70253/topic?region=us&type=official"},
+        {t:"「冰原信使」「时代」系列新装上架",s:"严霜之下-赫拉格、幻梦奇境-吉星，售卖至12-16 03:59。",d:"时装商店售卖时间12月2日12:00至12月16日03:59，欲购从速。另有「时代」系列新装随「未许之地」复刻限时上架、主题家具限时复刻获取。",m:"12月 · TapTap官方",u:"https://www.taptap.cn/app/70253/topic?region=us&type=official"},
+        {t:"日服危机合约#5「澄墨」开启",s:"12月10日起，「联合作战」寻访同步开放。",d:"据Gamer报道，日服12月10日开启危机合约#5作战代码「澄墨」，可获取场景专用服装「新的地平线」；「联合作战」寻访（12-10 16:00至12-24 03:59）候选含蕾缪安、乌尔比安、娜斯提、妮芙等。",m:"12-10 · Gamer",u:"https://www.gamer.ne.jp/news/202612100044/"}
+      ]
+    },
+    {
+      id: "tech", icon: "🤖", title: "科技前沿", en: "TECH & AI",
+      items: [
+        {t:"OpenAI 发布 GPT-6.3 Astra 旗舰模型",s:"面向最高难度任务的新旗舰，System Card 同步公开。",d:"OpenAI官网12月11日宣布推出GPT-6.3 Astra，定位为「最艰难工作」的新旗舰模型，并在Deployment Safety Hub发布对应System Card。此前GPT-6.2 Astra已在冷冻电镜分子结构重建等科研任务中接近专家水平。",m:"12-11 · OpenAI",u:"http://www.shturl.cc/48fcd9bffebd184cc3b2048c60822fdf"},
+        {t:"OpenAI 推出 Skydive：ChatGPT 实时操作你的 Mac",s:"打字或语音下指令，边看边引导它工作。",d:"OpenAI官网12月14日发布Skydive，让ChatGPT实时看到并操作用户的Mac，支持键入或语音指令并在执行过程中随时引导。",m:"12-14 · OpenAI",u:"http://www.shturl.cc/48fcd9bffebd184cc3b2048c60822fdf"},
+        {t:"马斯克：1.8万亿参数循环版 Grok 要来",s:"称未发布的1.7T模型已大幅超越2.5T的Grok 4.8。",d:"IT之家12月15日报道，马斯克在X表示1.7T模型训练到一半损失值已优于此前模型最终成绩（NLL降至0.398），1.8T「循环」版本将更强。循环Transformer让数据反复穿过同一组网络层、共享权重，GPT-6 Astra与智谱GLM-5.4已采用类似设计。",m:"12-15 · IT之家",u:"http://m.toutiao.com/group/7719431898413466155/"},
+        {t:"爱诗科技发布 PixVerse V7 视频模型",s:"60秒长镜头一次直出，0.1秒级时间戳控制。",d:"36氪12月15日报道，PixVerse V7支持Beta模式60秒长镜头直出、提示词内0.x秒级时间点编排、复杂运镜与商品细节精准还原；生成30秒480P视频约百秒，耗时约为同类旗舰的1/5。爱诗今年7月完成29.8亿元C轮融资。",m:"12-15 · 36氪",u:"https://36kr.com/p/4113028725458439"},
+        {t:"亿熵智能发布金融大模型 FinGPT v3 Flash Preview",s:"125B参数，冲击500B以下金融SOTA。",d:"36氪12月15日报道，FinGPT v3覆盖量化研究全流程，BacktestBench总体准确率70.83%（较基座+15.80pct），自建QLEBench评测在5款500B以下参评模型中排名第一；SWE-bench Verified升至80.0%，量化训练带来通用能力外溢。",m:"12-15 · 36氪",u:"https://36kr.com/p/4112951624156677"},
+        {t:"AWS re:Invent 2026：Trainium3SR 推理芯片与 Ergo 开源模型",s:"还有 Bedrock Gateway、Greenlight 等一系列发布。",d:"亚马逊官方汇总：本届re:Invent发布更快AI推理芯片Trainium3SR及Trainium/Graviton/Nitro新进展，推出面向软件工程与智能体工作流的高性价比开源权重前沿模型Amazon Ergo，以及AWS Greenlight、Bedrock Gateway等。",m:"12-01~04 · Amazon",u:"https://www.aboutamazon.com/artificial-intelligence-ai-news"},
+        {t:"AWS 与 OpenAI 达成合作",s:"帮助企业更快、更安全地把 AI 投入生产。",d:"亚马逊12月2日宣布与OpenAI合作，帮助企业客户更安全地构建和规模化AI应用。同期AWS与Anthropic扩展合作，支持客户在自有数据中心运行Claude模型。",m:"12-02 · Amazon",u:"https://www.aboutamazon.com/artificial-intelligence-ai-news"},
+        {t:"OpenAI × Ligo 构建 CryoAnalysisBench",s:"100项冷冻电镜任务测试AI分子结构重建。",d:"OpenAI官网12月10日发布研究：与Ligo Biosciences共建CryoAnalysisBench，在100项cryo-EM任务上测试AI，GPT-6.2 Astra在部分较简单分子结构上达到专家水平。",m:"12-10 · OpenAI",u:"http://www.shturl.cc/48fcd9bffebd184cc3b2048c60822fdf"},
+        {t:"OpenAI：不追求完全递归自我改进",s:"发布「在超级智能时代保留人类理解」立场文章。",d:"OpenAI官网12月14日发文，阐述如何让AI研究保持在人类方向控制之下，并明确表示不会追求完全的递归自我改进；同日还探讨了用保险机制为前沿AI实验室失控风险定价的思路。",m:"12-14 · OpenAI",u:"http://www.shturl.cc/48fcd9bffebd184cc3b2048c60822fdf"}
+      ]
+    }
+  ]
+};
+
+/* ================= 渲染：新增板块自动出现在网格中 ================= */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function render(){
+  const total = BRIEFING.sections.reduce((n,s)=>n+s.items.length,0);
+  document.getElementById("statusline").textContent = "SNAPSHOT "+BRIEFING.snapshot+" · "+BRIEFING.sections.length+" SECTIONS · "+total+" ITEMS";
+  document.getElementById("grid").innerHTML = BRIEFING.sections.map(sec=>`
+    <div class="sec">
+      <div class="sec-head"><span class="icon">${sec.icon}</span><span class="t">${esc(sec.title)}</span><span class="en">${esc(sec.en)}</span><span class="n">${sec.items.length} 条</span></div>
+      <div class="sec-body">
+        ${sec.items.map(it=>`
+          <div class="item">
+            <div class="item-row" onclick="this.parentNode.classList.toggle('open')">
+              <span class="plus">+</span>
+              <span class="item-title">${esc(it.t)}</span>
+            </div>
+            <div class="item-summary">${esc(it.s)}</div>
+            <div class="item-meta">${esc(it.m)}</div>
+            <div class="item-detail">${esc(it.d)}${it.u?`<br><a href="${esc(it.u)}" target="_blank" rel="noopener">↗ 来源链接</a>`:""}</div>
+          </div>`).join("")}
+      </div>
+    </div>`).join("");
+}
+render();
+</script>
 </body>
 </html>
